@@ -20,7 +20,10 @@ func _input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
-	if not is_on_floor():
+	
+	if not is_on_floor() and Input.is_action_pressed("jump"):
+		velocity += (get_gravity() * delta)/2
+	elif not is_on_floor():
 		velocity += get_gravity() * delta
 
 	# Get the input direction and handle the movement/deceleration.
