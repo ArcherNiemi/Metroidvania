@@ -16,7 +16,7 @@ height = 26.0
 [node name="Player" type="CharacterBody2D" unique_id=2017312616 node_paths=PackedStringArray("camera") groups=["player"]]
 collision_mask = 768
 script = ExtResource("1_7dd06")
-speed = 4.0
+speed = 3.5
 jump_power = 7.0
 camera = NodePath("Camera2D")
 

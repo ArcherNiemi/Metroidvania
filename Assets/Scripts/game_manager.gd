@@ -130,6 +130,7 @@ func take_damage():
 
 func update_checkpoint(position):
 	checkpoint_position = position
+	room_spawn_point = position
 	checkpoint_room = current_room
 
 func update_hearts():
