@@ -1,8 +1,5 @@
 extends Node
 
-var empty_heart = "res://Assets/Sprites/Empty Heart.png"
-var full_heart = "res://Assets/Sprites/Full Heart.png"
-
 var starting_room = 1
 var current_room = 1
 var checkpoint_room = 1
@@ -11,17 +8,16 @@ var room_path = "res://Assets/Scenes/Rooms/"
 var room_container : Node2D
 var player : CharacterBody2D
 var camera : Camera2D
+var hud : HUD
+
 var room_spawn_point : Vector2
 var checkpoint_position = Vector2(0,0)
 
 var health = 4
 var max_health = 4
 
-var hearts : Control
-
 var partial_hearts = 0
 
-const heart_size = Vector2(70,70)
 var collected_items: Array[String] = [] # (room_num)(name) example: 1Heart1
 
 const TRANSITION_POSITION = Vector2(1000000, 1000000)
@@ -31,8 +27,8 @@ func _ready() -> void:
 	room_container = get_tree().get_first_node_in_group("room_container")
 	player = get_tree().get_first_node_in_group("player")
 	camera = get_tree().get_first_node_in_group("camera")
-	hearts= get_tree().get_first_node_in_group("hearts")
-	update_hearts()
+	hud = get_tree().get_first_node_in_group("hud")
+	hud.update_hearts(health, max_health)
 	load_room_by_entrance(starting_room,0)
 	
 func load_room(room_num):
@@ -114,7 +110,7 @@ func collect_heart(state, id):
 		max_health += 1
 	health = max_health
 	collected_items.append(id)
-	update_hearts()
+	hud.update_hearts(health, max_health)
 	
 func is_collected(id):
 	return id in collected_items
@@ -126,35 +122,13 @@ func take_damage():
 		load_room_by_position(checkpoint_room, checkpoint_position)
 	else:
 		player.teleport_to_location(room_spawn_point)
-	update_hearts()
+	hud.update_hearts(health, max_health)
 
 func update_checkpoint(position):
 	checkpoint_position = position
 	room_spawn_point = position
 	checkpoint_room = current_room
 
-func update_hearts():
-	for child in hearts.get_children():
-		child.queue_free()
-	for i in range(max_health):
-		if health > i:
-			hearts.add_child(create_texture_rect(load(full_heart),Vector2(10+(i*80),10),heart_size))
-		else:
-			hearts.add_child(create_texture_rect(load(empty_heart),Vector2(10+(i*80),10),heart_size))
-
-func create_texture_rect(texture: Texture2D, position: Vector2, size: Vector2) -> TextureRect:
-	var tex_rect = TextureRect.new()
-	tex_rect.texture = texture
-	
-	tex_rect.expand_mode = TextureRect.EXPAND_KEEP_SIZE
-	tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-	
-	tex_rect.size = size
-	
-	tex_rect.position = position
-	
-	return tex_rect
-
 func full_heal():
 	health = max_health
-	update_hearts()
+	hud.update_hearts(health, max_health)
